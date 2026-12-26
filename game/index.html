@@ -1,0 +1,271 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><title>Sealord — Open World Sailing</title><style>
+*{box-sizing:border-box}html,body{height:100%;margin:0;background:#081e2b;color:#f6eed9;font:14px "Microsoft YaHei","Noto Sans CJK SC",sans-serif;overflow:hidden}body{display:flex;flex-direction:column}header,footer,.grp,.brand,nav,.row{display:flex;align-items:center;gap:8px}
+header,footer{position:relative;justify-content:space-between;padding:13px 2vw;background:linear-gradient(110deg,#0c2e3b,#09212e);z-index:1;border-bottom:1px solid #ac995e99}footer{border-top:1px solid #ac995e99;border-bottom:none;padding:12px 2vw;color:#bdd1cf;font-size:13px}button{cursor:pointer;border:1px solid transparent;border-radius:6px;padding:8px 13px;color:#e2eae3;font:inherit;background:transparent;white-space:nowrap;transition:.15s}button:hover,.act{background:#255262;color:white}button:focus-visible{outline:2px solid #ffc976}button.on{background:#e7c88f;color:#102a35;font-weight:bold}nav,.grp{background:#051c27a8;border:1px solid #82aaa644;padding:3px;border-radius:9px;gap:3px}.brand{font: bold 23px "Noto Serif CJK SC",SimSun,serif;letter-spacing:3px;color:#ffe4af}.brand small{font:12px sans-serif;letter-spacing:1px;color:#afc5c7}.brand svg{height:39px;width:39px}#map{display:block;width:100%;height:100%;cursor:grab;touch-action:none}#map:active{cursor:grabbing}main{position:relative;flex:1;min-height:0}.float{position:absolute;border:1px solid #dabe835e;background:#092533ee;box-shadow:0 4px 17px #051e3366;border-radius:10px}.controls{bottom:20px;right:20px;display:flex;flex-direction:column;padding:3px;align-items:center}.controls button{font-size:21px;padding:5px;width:40px}.controls span{font-size:12px;color:#f6d699}#legend{bottom:20px;left:20px;max-width:75%;padding:10px 14px;font-size:12px;line-height:1.8;color:#e9eeeb;pointer-events:none}i{display:inline-block;width:10px;height:10px;border-radius:3px;margin:0 5px 0 10px}i:first-child{margin-left:0}#legend b,footer b{color:#fad18e}#info{right:16px;top:16px;width:280px;padding:16px;line-height:1.9;color:#e1eee9;font-size:13px;max-height:80%;overflow:auto}#info button{display:block;text-align:left;border-bottom:1px solid #ffffff24;width:100%;padding:7px 0;border-radius:0}h2{color:#f9d08c;margin:0 0 5px;font: bold 22px serif}#info .x{float:right;width:34px;text-align:center;line-height:1;border:none;font-size:20px}#info small{color:#abc5c8}#jump button{border:1px solid #68878780}#jump .gold{color:#ffdc99;border-color:#ba995e}#loading{position:absolute;inset:40% 10%;text-align:center}#testHint{top:12px;left:50%;transform:translateX(-50%);padding:8px 14px;color:#ffdda0;white-space:nowrap;pointer-events:none;font-size:12px}
+@media(max-width:1120px){header,footer{padding:8px 10px}.brand{font-size:19px}.brand small,#tips{display:none}button{padding:8px 9px}footer{justify-content:center}}
+@media(max-width:760px){header{flex-wrap:wrap;justify-content:center;gap:4px}.brand{font-size:16px;margin-right:auto}.brand svg{width:26px;height:26px}body,footer{font-size:12px}#layers{order:3;width:100%;justify-content:center}#jump{gap:4px;flex-wrap:wrap;justify-content:center}#jump button{padding:7px}.controls{right:6px;bottom:8px}.controls button{width:32px}#legend{bottom:7px;left:6px;padding:6px;line-height:1.6;font-size:11px}#testHint{white-space:normal;width:90%;top:6px;text-align:center}#info{top:6px;right:6px;width:240px}#pos{display:none}button{padding:5px 8px}.grp,nav{gap:0}header{padding:6px}}
+@media(max-height:530px){header,footer{padding:3px}.brand{display:none}header{justify-content:space-around}#layers{order:0;width:auto}.controls{bottom:6px}#legend{bottom:6px;left:6px;padding:4px 8px}}
+header{padding:9px 1.4vw}footer{padding:10px 1.3vw}
+button{padding:7px 11px}.grp button{padding:7px 10px}button.on{background:#f4d49b;color:#132e39}
+#begin{background:#e1ad60;color:#112b37;font-weight:bold;padding:11px 20px;letter-spacing:1px}
+#toolbox,#flight{left:16px;top:15px;padding:6px 9px;line-height:1.6}#toolbox b{color:#eed5a3;font-size:13px;padding:0 7px}
+#toolbox button,#voyage button,#storage button,#sailButtons button,dialog button{border-color:#aec1be5c}
+#flight,#sailButtons,.sailing #toolbox,.sailing #layers,.sailing #modes,.sailing #begin,.sailing #jump,.sailing #legend,.sailing #reset{display:none}
+.sailing #sailButtons{display:flex}.sailing #flight{display:block}
+.sailing main{background:#071e2a}
+#clock{color:#bbd8d3;font-size:13px}#caption{font:600 17px 'Noto Serif CJK SC',serif;margin:5px 0 10px;color:#ffe4b2}
+#voyage{display:flex;gap:6px;flex-wrap:wrap}#flight{padding:15px;max-width:min(385px,90%)}
+#toast{position:absolute;left:50%;top:18%;transform:translateX(-50%);z-index:7;color:#ffe3a9;padding:10px 20px;pointer-events:none}
+dialog{width:min(890px,97vw);color:#e9ede6;border-radius:16px;background:#0a2836;border:1px solid #ad9868;padding:20px;max-height:92dvh}dialog::backdrop{background:#021323b0}dialog .row{justify-content:space-between}dialog p{color:#b4d2d3;font-size:13px;margin:6px 0 14px}
+#filters{display:flex;gap:8px;flex-wrap:wrap}select,input{border:1px solid #6d9999;background:#103c48;color:#fff;border-radius:6px;padding:8px;max-width:100%}input{flex:1;min-width:125px}input::placeholder{color:#aac2cc}
+#grid{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;margin:15px 0}
+#grid button{display:flex;flex-direction:column;align-items:center;gap:5px;overflow:hidden;padding:5px;font-size:13px;background:#103746}#grid button:hover{background:#255262}#grid canvas{display:block;width:100%;height:clamp(60px,12vh,117px);object-fit:contain;background:#1a4652;border-radius:4px}
+#grid small{font-size:11px;color:#c8d7d4}#grid b{color:#f3cd8b}
+#pg{justify-content:center;gap:24px}button:disabled{opacity:.4;cursor:default}
+#info{max-width:78%}
+@media(max-width:1180px){.brand small,#tips{display:none}button,.grp button{padding:6px 9px}#begin{padding:9px 12px}}
+@media(max-width:900px){header,footer{flex-wrap:wrap;justify-content:center}.brand{margin-right:auto}#layers{order:4;justify-content:center}#grid{grid-template-columns:repeat(3,1fr)}#grid canvas{height:85px}#flight{top:6px;left:6px;padding:9px}#caption{font-size:14px}#filters{gap:4px}dialog{padding:10px}#toolbox{top:7px;left:6px;padding:4px}#toolbox b{font-size:11px;padding:0 5px}#toolbox button{padding:6px}#toolbox .row{gap:4px}#toast{width:85%;top:29%}#begin{font-size:12px;padding:7px}#jump button{padding:6px}#jump,#storage{gap:4px}}
+@media(max-width:500px){header{gap:4px}.brand{font-size:14px;letter-spacing:1px}.brand svg{width:20px;height:20px}button,.grp button{padding:5px 6px}#grid button{font-size:11px}#grid{gap:4px}#layers{width:auto}.sailing header{justify-content:flex-start}.sailing #tips{display:block;font-size:10px}#modes{order:3}#begin{order:2}.sailing #flight{max-width:96%}.sailing footer{gap:6px}footer{gap:5px}}
+@media(max-height:540px){#flight{padding:7px;top:5px;left:5px}#caption{margin:2px 0}#voyage button{padding:5px}.sailing header{display:none}#legend{display:none}#toolbox{top:4px;left:4px}}
+#begin{background:linear-gradient(110deg,#ffe1a3,#e1ad60);border:1px solid #ffedbf;padding:10px 13px}#pick{border-color:#bda16c;color:#ffdf9b}
+#departures{gap:5px}.sailing #departures{display:none}
+#bearings{position:absolute;inset:0;pointer-events:none}
+.bearing{pointer-events:auto;position:absolute;transform:translate(-50%,-50%);border:1px solid #ffda88;background:#0b2a39f2;box-shadow:0 2px 12px #00233155;border-radius:22px;color:#ffe1a5;font-weight:bold}
+.bearing:hover{color:#132f3c;background:#f6d49b}
+#map{cursor:grab}.sailing #map,.sailing #map:active{cursor:pointer}
+#voyage .on{background:#f7d594}#guide{font-size:12px;color:#c3dad7;padding-top:7px}
+#toast{top:72%;text-align:center}
+#tips{font-size:12px}#flight{max-width:min(400px,96%)}.sailing #tips{display:block}
+@media(max-width:1050px){header{flex-wrap:wrap;justify-content:center}.brand{margin-right:auto}#layers{order:4}.sailing #tips{display:none}}
+@media(max-width:720px){#guide{font-size:11px}#flight{padding:8px}#caption{margin:2px 0}#departures{order:2}#modes{order:3}#begin{font-size:12px;padding:7px}#voyage{gap:4px}.bearing{font-size:11px;padding:6px 8px}#modes button,#layers button{padding:5px 6px}}
+@media(max-height:550px){#guide,.sailing header,#clock{display:none}#flight{top:4px;left:5px;padding:5px}#flight #caption{font-size:12px}#voyage button{font-size:11px}}
+@media(max-width:600px){#flight{max-width:calc(100% - 12px)}.sailing #sailButtons button,.sailing #storage button{padding:6px 4px}#modes{order:4}#layers{order:5}}
+#map{user-select:none}
+#bridge,#shiplog{display:none}.captain #bridge,.captain #shiplog{display:block}
+.captain #flight,.captain #bearings,.captain #tips{display:none}
+#captainBtn,#go{background:linear-gradient(#f8d698,#e7b263);border:1px solid #ffe6ba;color:#112e36;font-weight:bold}
+#departures #begin{font-size:13px;background:#143946;color:#f3d9a5;padding:8px;border-color:#987d54}
+#captainBtn{padding:10px 15px}#shiplog{font-variant-numeric:tabular-nums;color:#cfe5e1;letter-spacing:1px}
+#bridge{--aqua:#80ede3;--sand:#ffcf7c;font-variant-numeric:tabular-nums}
+.desk,#roseBox,#deckhint{position:absolute;z-index:2}
+.desk{left:20px;top:20px;width:284px;padding:15px 16px;background:linear-gradient(140deg,#123946f7,#06202df5);border:1px solid #bea4708c;border-radius:12px;box-shadow:0 6px 24px #01182455}
+.desk>div,.tune,#custom:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:6px}
+.readings{font-size:13px;color:#cee0dd}#situation{color:var(--sand);font-weight:bold}#situation.live{color:var(--aqua)}
+.hdrow{margin:11px 0 13px;padding:11px 0;border-block:1px solid #9dbab63d;font-size:12px;color:#b6cfd0}
+.hdrow strong,.hdrow b{font:600 17px "Microsoft Yahei",sans-serif;white-space:nowrap}.hdrow strong{color:var(--aqua)}.hdrow b{color:var(--sand)}
+#go{flex:1;font-size:15px;letter-spacing:2px;height:39px}#go.live{background:#215964;color:#e3fbf8;border-color:#559e9f}
+#bridge select,#custom input{font:inherit;background:#0a2734;border-color:#74989280;color:#f6ebd2;border-radius:6px;cursor:pointer}
+#timerBox{margin-top:10px;color:#cfdfdc;font-size:13px}#limit{width:59%}
+#remain{margin-top:9px;color:#ffdc9e;font-size:12px;line-height:1.5}
+#custom{margin-top:6px}#custom input{width:70px;min-width:0;flex:1}#custom button{border-color:#af9557}
+#roseBox{right:23px;top:14px;width:214px;text-align:center}
+#rose{display:block;width:100%;aspect-ratio:1;cursor:crosshair;touch-action:none;user-select:none;filter:drop-shadow(0px 6px 9px #01172573)}
+#rose:focus-visible{outline:2px solid #ffcf7c;border-radius:50%}
+.tune{margin:3px auto;justify-content:center;gap:4px}.tune button{background:#0a2c39f7;border:1px solid #b2955e91;padding:6px 11px;color:#ffe0a6;font-size:13px}
+#deckhint{bottom:17px;left:50%;transform:translateX(-50%);max-width:77%;padding:9px 15px;border:1px solid #8db3ab55;border-radius:20px;background:#071f2bee;color:#d5e4d9;font-size:13px;text-align:center;white-space:nowrap;pointer-events:none}
+.captain #map{cursor:crosshair}
+@media(max-width:1180px){header{flex-wrap:wrap;justify-content:center}.brand{margin-right:auto}#departures{gap:4px}#captainBtn{padding:8px 9px}}
+@media(max-width:960px),(max-height:655px){#roseBox{width:166px;right:9px;top:6px}.desk{top:9px;left:10px;width:238px;padding:10px}.hdrow{padding:7px 0;margin:7px 0}.hdrow strong,.hdrow b{font-size:15px}.tune button{padding:5px 8px}#deckhint{font-size:12px}.captain #shiplog{font-size:12px}#timerBox,#remain{margin-top:5px}}
+@media(max-width:600px){.desk{left:6px;top:6px;width:54%;padding:8px}.hdrow{display:grid!important;grid-template-columns:auto 1fr auto 1fr;gap:3px!important}.hdrow strong,.hdrow b{font-size:12px}.hdrow span{font-size:10px}#roseBox{width:42%;max-width:180px;right:4px;top:6px}#deckhint{white-space:normal;width:70%;font-size:11px;padding:6px 8px;bottom:12px}.tune button{padding:5px 6px;font-size:12px}#go,#rate,#limit{padding:4px;font-size:12px;height:31px}.readings,#remain,#timerBox{font-size:11px}#shiplog{letter-spacing:0}.captain .brand{display:none}.captain header{justify-content:center}.captain .controls{bottom:7px}#departures{order:2;flex-wrap:wrap;justify-content:center}#departures #begin,#captainBtn{font-size:12px;padding:6px 8px}}
+@media(max-height:540px){.desk{width:196px;padding:7px}.hdrow strong,.hdrow b{font-size:12px}#deckhint{display:none}#roseBox{width:146px}.tune button{padding:4px 6px}.captain .controls{left:8px;right:auto;bottom:7px;flex-direction:row}.readings,#remain{font-size:11px}#go,#rate,#limit{height:30px;padding:4px;font-size:12px}}
+.hdrow{display:grid!important;grid-template-columns:1fr 1fr;text-align:left;gap:4px!important}
+.hdrow span{grid-row:1}.hdrow strong,.hdrow b{grid-row:2}
+.hdrow b,.hdrow span:nth-of-type(2){padding-left:10px;border-left:1px solid #9dbab63d}
+@media(max-width:600px),(max-height:540px){.hdrow strong,.hdrow b{font-size:12px}.hdrow b,.hdrow span:nth-of-type(2){padding-left:4px}.hdrow{margin:5px 0;padding:4px 0}}
+#waterCtrl{position:absolute;bottom:20px;left:20px;display:flex;align-items:center;gap:8px;padding:7px 9px;color:#ecd69f;z-index:3}
+#waterCtrl svg{width:23px;height:22px}#waterMode{padding:6px 5px;color:#e8fff9;cursor:pointer;border-color:#5b898b80;background:#103846;font-size:13px}
+body:not(.sailing) #waterCtrl{bottom:87px}
+@media(max-width:920px){.sailing #waterCtrl{bottom:13px;left:10px}#waterCtrl svg{display:none}#waterCtrl{padding:3px}#deckhint{max-width:61%;white-space:normal}}
+@media(max-width:600px){.sailing #waterCtrl{left:7px;bottom:66px}#deckhint{max-width:73%;font-size:11px;bottom:5px}#waterMode{font-size:11px;padding:5px 2px}body:not(.sailing) #waterCtrl{bottom:57px;left:7px}}
+@media(max-height:540px){.sailing #waterCtrl{right:6px;left:auto;bottom:6px}body:not(.sailing) #waterCtrl{bottom:9px}}
+.rigging{margin-top:10px;padding-top:10px;border-top:1px solid #9dbab63d}
+#air,#depth{font-size:12px;line-height:1.6;color:#bbd8d7}
+#air{color:#8ee4d4;font-variant-numeric:tabular-nums}
+.rigpair{display:flex;gap:6px}
+.rigpair button{flex:1;font-size:14px;padding:7px 3px;margin-top:7px;background:linear-gradient(#1f5260,#163d4a);color:#e1f3e9;border:1px solid #6e939080}
+.rigpair button:hover{border-color:#f3d099;color:white}
+.rigpair button:disabled,#bridge button:disabled{opacity:.52;cursor:default}
+#moor{color:#ffdf94;border-color:#cba967b3;background:linear-gradient(#635338,#433d2a)}
+#depth{margin-top:7px}
+#bridge [hidden]{display:none!important}
+#coordBox{margin-top:9px;padding-top:9px;border-top:1px solid #9dbab63d;font-size:12px;color:#cfe5e1;line-height:1.7}
+#coordNow{color:#8ee4d4;font-variant-numeric:tabular-nums}
+#coordForm{display:flex;gap:5px;align-items:center;margin-top:5px}
+#coordForm input{width:62px;min-width:0;flex:1;background:#0a2734;border:1px solid #74989280;color:#f6ebd2;border-radius:6px;padding:5px 6px;font:inherit}
+#coordForm button,#earthBtn,#repairBtn{background:linear-gradient(#1f5260,#163d4a);color:#e1f3e9;border:1px solid #6e939080;border-radius:6px;padding:6px 8px}
+#knownLog{width:100%;margin-top:5px}
+#navState{color:#ffdc9e;min-height:1.4em}
+#earthBtn{position:absolute;z-index:3;bottom:79px;left:128px;display:none}
+.sailing:not(.looking) #earthBtn{display:block}
+body.earth #earthBtn{background:linear-gradient(#ffe2a4,#e5ad62);color:#092733;font-weight:bold}
+@media(max-width:920px){#earthBtn{bottom:61px;left:104px;font-size:12px;padding:7px 9px}}
+@media(max-width:600px){#earthBtn{bottom:110px;left:96px;font-size:11px}}
+.desk{max-height:calc(100% - 92px);overflow:auto;scrollbar-width:thin}
+@media(max-width:960px),(max-height:660px){.rigging{margin-top:6px;padding-top:5px}.rigpair button{font-size:12px;padding:5px 2px;margin-top:4px}#depth,#air{font-size:11px;line-height:1.4}}
+@media(max-width:600px){#remain{display:none!important}.desk{max-height:46%}.rigging{margin-top:4px}#depth{margin-top:4px}#shiplog{font-size:11px!important}}
+@media(max-height:540px){.desk{max-height:calc(100% - 60px)}#timerBox,#remain{display:none!important}.captain .controls{display:none!important}}
+#ashore{padding:17px;width:min(960px,96vw);background:linear-gradient(#123d49,#071f2b);overflow:auto}
+#ashore h2{margin:0;font:600 21px serif;color:#ffdda0}
+#ashore .row,#bankOps{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#ashore .row{justify-content:space-between}
+#bankMsg{font-size:15px;line-height:1.7;color:#fcf1d3;margin:14px 0}
+#bankOps button{font-size:14px;padding:9px 15px}
+#bankOps button:hover,#aboard{background:#ffd591;color:#132e39}
+@media(max-width:600px){#ashore{padding:10px}#ashore h2{font-size:16px}#bankOps button{font-size:12px;padding:6px 8px}#bankOps{gap:5px}#bankMsg{font-size:13px}}
+#wx{color:#ffdfa6;display:flex;gap:8px;align-items:center;font-size:13px;margin-bottom:4px}
+#windArrow{font:700 18px sans-serif;display:inline-block;color:#80f6e8;line-height:18px}
+@media(max-width:620px),(max-height:540px){#wx{font-size:11px;margin:0}#windArrow{font-size:14px}}
+#stageFloor{position:relative;margin-top:12px}#quayCanvas{display:block;width:100%;border-radius:8px;cursor:pointer;touch-action:manipulation}.lantern{position:absolute;right:8px;top:8px;display:flex;gap:6px}.lantern button{font-size:12px;padding:6px 8px;background:#072132e3}#bankOps button{flex:1;white-space:nowrap}#bankMsg{min-height:26px}#bankOps{gap:6px}#ashore button:focus-visible{outline:2px solid #ffdd9b}
+@media(max-width:600px){.lantern{top:3px;right:3px}.lantern button{font-size:10px;padding:3px}#bankOps button{padding:7px 4px}}
+#map{touch-action:none}.sailing #map{cursor:grab}.sailing #map:active{cursor:grabbing}
+#far{display:none}.looking #far{display:block}
+.looking #bridge,.looking #flight,.looking #waterCtrl,.looking #bearings,.looking #sailButtons,.looking #storage,.looking #tips,.looking footer{display:none!important}
+.looking .controls{display:flex!important;flex-direction:column!important;right:12px!important;left:auto!important}
+#farbar,#sight{position:absolute;left:50%;transform:translateX(-50%);z-index:5;display:flex;align-items:center;gap:10px;background:#082532f5;border:1px solid #af9c718f;border-radius:12px;box-shadow:0 6px 18px #02141e40;white-space:nowrap}
+#farbar{top:16px;padding:8px 10px}
+#farbar b{font-size:16px;letter-spacing:2px;color:#f5ddb3}
+#farbar small{color:#96e0d4;letter-spacing:0;font-size:12px}
+#findPlace{max-width:175px;cursor:pointer;background:#163d49;color:#f7e8c9}
+#sight{bottom:22px;padding:9px 17px;color:#ffdb94;pointer-events:none;font-size:14px}
+#sight small,#watch small{color:#b3cfce;letter-spacing:0}
+#farbar button,#farbar select{font-size:14px;padding:8px 11px}
+#farbar #returnDeck,#waitGo{background:linear-gradient(#ffe2a4,#e5ad62);color:#092733;border-color:#ffe5b1;font-weight:bold}
+#scout{color:#89eee0;border-color:#82dbd377}
+#watch{max-width:min(460px,94vw);padding:22px;background:linear-gradient(140deg,#143946,#061f2d)}
+#watch h2{margin:0;font:600 22px serif;color:#ffdfa8}
+#watch .row{display:flex;align-items:center;justify-content:space-between}
+#watch p{line-height:1.7;color:#cde8e6;margin:14px 0}
+.plan{display:grid;grid-template-columns:1fr 1.4fr;gap:12px}
+.plan label{font-size:13px;color:#a9c9c7;min-width:0}
+.plan select{display:block;width:100%;margin-top:6px;font-size:15px;color:#fff2cf;background:#112e39;padding:9px 4px}
+#forecast{margin:17px 0 13px;border-block:1px solid #819b9766;padding:13px 0;color:#ffe2aa;line-height:1.8;white-space:pre-line}
+#waitGo{width:100%;font-size:16px;padding:10px 0}
+#waitGo:disabled{opacity:.6;cursor:default}
+#watch small{display:block;line-height:1.6;margin-top:10px}
+@media(max-width:700px){#farbar{top:8px;gap:5px;padding:6px}#farbar b{font-size:0;letter-spacing:0}#farbar small{font-size:11px}#farbar button,#farbar select{font-size:12px;padding:7px 5px}#findPlace{max-width:25vw}#sight{bottom:15px;font-size:12px;padding:8px 12px;flex-direction:column;gap:3px}.sailing footer{gap:4px}.sailing #sailButtons,.sailing #storage{gap:4px}.sailing #sailButtons button,.sailing #storage button{font-size:11px}#watch{padding:15px}.plan select{font-size:13px}}
+@media(max-width:365px){#farbar b{display:none}}
+#yardBtn{display:none;position:absolute;z-index:3;bottom:79px;left:20px;background:#0b2c3cee;border:1px solid #bd9e64aa;color:#ffdda6;padding:10px 14px;border-radius:10px}
+.sailing:not(.looking) #yardBtn{display:block}
+#yardBtn:hover{border-color:#ffdb8b}
+#yard{background:linear-gradient(150deg,#123c48,#071e2b);width:min(900px,96vw);padding:22px}
+#yard .yrow,#typeList{display:flex;align-items:center;gap:9px;justify-content:space-between;flex-wrap:wrap}
+#yard h2{margin:0;font:600 23px serif;color:#ffe2a5}
+#yard h2 span{font:400 14px sans-serif;letter-spacing:3px;color:#a2ceca}
+#sampleList{margin:18px 0 12px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#sampleList button{border:1px solid #68817d;border-radius:12px;background:radial-gradient(ellipse at 46% 30%,#2b7179,#143e4c 60%,#0c2c37);padding:0 0 14px;letter-spacing:1px;color:#faebcd;font-size:16px}
+#sampleList canvas{display:block;width:100%;height:auto;background:none;position:static}
+#sampleList button[aria-pressed=true],#typeList button[aria-pressed=true]{border-color:#ffd37e;box-shadow:inset 0 0 0 1px #ffd37e;background:radial-gradient(ellipse at 45% 30%,#438e8a,#185364 59%,#0b3342);color:#ffe2a8}
+#yard button:hover{border-color:#ffefae}
+#shipInfo{color:#aadfd5;font-size:14px;line-height:1.6;margin:10px 0 16px}
+#yard .ybottom{border-top:1px solid #45626b;margin-top:20px;padding-top:18px;color:#bad3d3;font-size:13px}
+#yardApply{background:linear-gradient(#ffe3a4,#e7b264);font-weight:bold;color:#142c32;padding:10px 22px}
+@media(max-width:920px){#yardBtn{bottom:61px;left:10px;font-size:12px;padding:7px 9px}}
+@media(max-width:680px){
+#yard{padding:13px}#sampleList{gap:5px;margin:10px 0}#sampleList button{font-size:11px;letter-spacing:0;white-space:normal;padding:0 1px 8px}
+#typeList button{font-size:12px;padding:7px}#yard #shipInfo{font-size:12px}#yard h2{font-size:18px}
+#yard .ybottom{font-size:11px;margin-top:10px;padding-top:10px}
+}
+@media(max-width:600px){#yardBtn{bottom:110px;left:7px;font-size:11px}}
+@media(max-height:655px) and (min-width:601px){#yardBtn{bottom:12px;left:185px;padding:8px;font-size:12px}#waterCtrl{bottom:10px!important;left:10px!important}#deckhint{max-width:36%;white-space:normal}}
+@media(max-height:540px){#yardBtn{right:8px;bottom:48px;left:auto}#waterCtrl{left:auto!important;right:8px!important;bottom:6px!important}}
+@media(max-width:960px),(max-height:655px){#waterCtrl{gap:4px}#waterCtrl svg{display:none}}
+@media(max-height:655px) and (min-width:601px){#waterCtrl{padding:3px}#waterMode{font-size:11px}}
+@media(max-width:700px){#farbar{max-width:98vw}#farbar #findPlace{max-width:23vw}#farbar button{font-size:11px}}
+/* 1E.19 两页整页切换：实景 / 地图（地图整页不透底，看图不暂停） */
+body.looking{background:#04131f}
+body.looking header{display:none!important}
+body.looking main{background:#04131f}
+#far{position:absolute;inset:0;z-index:4;background:transparent;pointer-events:none}
+#farbar{left:0;right:0;top:0;transform:none;justify-content:center;flex-wrap:wrap;border-radius:0;border:none;border-bottom:2px solid #c9a45c;background:#082532;box-shadow:0 8px 24px #000a;padding:10px;pointer-events:auto}
+#farbar button.on{background:#255262;color:#ffe2a4}
+.sailing #departures,.sailing #back{display:none!important}
+#pick,#begin{display:none!important}
+.looking #earthBtn,.looking #legend,.looking #toolbox,.looking #info,.looking #yardBtn{display:none!important}
+#far #coordBox{position:absolute;left:50%;transform:translateX(-50%);bottom:64px;z-index:6;background:#082532;border:1px solid #af9c718f;border-radius:12px;padding:10px 14px;color:#f6eed9;pointer-events:auto}
+#sight{pointer-events:none}
+@media(min-width:961px) and (min-height:656px){
+ .sailing #yardBtn{left:190px;bottom:24px;padding:10px 12px;font-size:13px}
+ .sailing #waterCtrl{width:158px;box-sizing:border-box}
+ .sailing #waterMode{min-width:0;flex:1}
+}
+@media(min-width:601px) and (max-width:960px) and (min-height:541px){
+ .sailing #yardBtn{left:138px;bottom:13px;padding:8px 10px}
+ .sailing #waterCtrl{left:10px;bottom:12px}
+ .sailing #deckhint{display:none}
+}
+@media(min-width:961px) and (max-height:655px) and (min-height:541px){.sailing #yardBtn{left:144px}}
+@media(max-width:600px){.sailing #waterCtrl{bottom:50px}.sailing #yardBtn{bottom:93px}}
+@media(max-height:540px){.sailing #waterCtrl{bottom:6px}.sailing #yardBtn{bottom:48px}}
+#soundBtn{border-color:#aec1be5c}#soundVol{width:74px;min-width:0;flex:none;accent-color:#e1ad60;padding:0}@media(max-width:720px){#soundVol{width:48px}}
+</style><link rel="stylesheet" href="quest.css"></head><body><header>
+<div class="brand"><svg viewBox="0 0 50 50" fill="none" stroke="#dfbf84"><circle cx="25" cy="25" r="19"/><circle cx="25" cy="25" r="16" stroke-dasharray="1 3"/><path d="M25 1L29 21L49 25L29 29L25 49L21 29L1 25L21 21Z"/><path fill="#edcc8d" d="M25 1V25L21 21ZM49 25H25L29 21ZM25 49V25L29 29ZM1 25H25L21 29Z"/></svg>大航海<small>Open World Sailing</small></div>
+<nav id="modes"><button id="atlas">地貌</button><button id="climate">气候</button><button id="coast">原始岸线</button><button id="ball">星球</button></nav>
+<div class="grp" id="layers"><button id="water">河流</button><button id="ports">港口</button><button id="routes">航线</button></div>
+<div class="row" id="departures"><button id="captainBtn" disabled>航行</button><button id="pick" hidden>航线</button><button id="begin" hidden>起航</button></div><div id="shiplog"></div></header><main><canvas id="map" aria-label="世界地理图，拖动浏览，滚轮或双指缩放，点击港口查看航线"></canvas>
+<div id="loading">正在展开海图…</div><div class="float" id="testHint" hidden>两港试拼 · 已验收素材 · 七件试拼，岛屿仅作示意　/　再点「两港试拼」隐藏</div>
+<div id="legend" class="float"></div><div class="float controls"><button id="plus" title="放大">＋</button><span id="pct"></span><button id="minus" title="缩小">−</button><button id="reset" title="返回全图">⌖</button></div>
+<aside id="info" class="float" hidden></aside><div class="float" id="toolbox"><div class="row"><b id="seedname"></b><button id="aSeed">甲局</button><button id="bSeed">乙局</button><button id="reroll">换新局</button></div></div>
+<div id="waterCtrl" class="float" title="水面效果"><svg viewBox="0 0 24 24" fill="none" stroke="#85dfd4" stroke-width="1.55" stroke-linecap="round"><path d="M2 6q3 3 6 0t6 0t7 0M2 12q3 3 6 0t6 0t7 0M2 18q3 3 6 0t6 0t7 0"/></svg><select id="waterMode" aria-label="水面效果"><option value="2">动态海水</option><option value="1">节能水纹</option><option value="0">静态对照</option><option value="preview">预览海上偶遇</option></select></div>
+<div id="bridge">
+ <div class="desk">
+  <div class="readings"><span id="situation">准备起航</span><span id="day"></span></div>
+  <div class="hdrow"><span>船头</span><strong id="actual"></strong><span>目标</span><b id="ordered"></b></div>
+  <div class="actions"><button id="go">起航</button><select id="rate" aria-label="时间倍率" title="基础航速 2 格/时，实际航速随风变化。倍速调节时间流速。"><option value="1">1 倍速</option><option value="2">2 倍速</option><option value="4" selected>4 倍速</option><option value="8">8 倍速</option></select></div>
+  <div id="timerBox"><label for="limit">定时停船</label><select id="limit" aria-label="从现在起航行的游戏时间"><option value="0">持续航行</option><option value="1">1 小时</option><option value="6">6 小时</option><option value="12">12 小时</option><option value="24">24 小时</option><option value="48">48 小时</option><option value="96">96 小时</option><option value="-1">自定时长</option></select></div>
+  <form id="custom" hidden><input type="number" aria-label="游戏小时数" id="hours" min="1" max="8640" value="36" required><span>小时</span><button>设定</button></form>
+  <div id="remain"></div>
+  <section id="coordBox"><div>船位坐标　<span id="coordNow">—</span></div>
+   <form id="coordForm"><label>经度<input id="lonIn" type="number" step="0.1" min="-180" max="180" placeholder="-180~180"></label><label>纬度<input id="latIn" type="number" step="0.1" min="-90" max="90" placeholder="-90~90"></label><button>坐标航行</button></form>
+   <select id="knownLog" aria-label="航海日志已知地点"><option value="">航海日志 · 选已知地点导航</option></select>
+   <div id="navState"></div><button id="navCancel" hidden>取消坐标导航</button>
+  </section>
+  <section class="rigging">
+   <div id="wx"><i id="windArrow">↑</i><span id="windText"></span></div><div id="air"></div>
+   <div class="rigpair"><button id="cloth">收帆</button><button id="iron">落锚</button></div>
+   <div class="rigpair"><button id="moor" hidden></button><button id="rest" hidden>等候…</button></div>
+   <div class="rigpair"><button id="repairBtn" hidden>靠港修理</button></div>
+   <div id="depth"></div>
+  </section>
+
+ </div>
+ <div id="roseBox">
+  <canvas id="rose" width="504" height="504" role="slider" aria-label="航向罗盘，点击或拖动设定航向" tabindex="0" aria-valuemin="0" aria-valuemax="359"></canvas>
+  <div class="tune"><button id="portTurn" aria-label="向左微调五度">−5°</button><button id="ahead" title="将目标设为现在的船头方向">直航</button><button id="stbdTurn" aria-label="向右微调五度">+5°</button></div>
+ </div>
+ <div id="deckhint"></div>
+</div>
+<div id="bearings"></div><div class="float" id="flight"><div id="clock"></div><div id="caption"></div><div id="voyage"></div><div id="guide"></div></div>
+<div class="float" id="toast" hidden></div>
+<div id="far">
+ <section id="farbar"><b>地图 <small>航行中 · 不暂停</small></b><button id="mapTerrain">地貌</button><button id="mapEarth">展开地图</button><button id="mapBall">星球</button><select id="findPlace" aria-label="移到已知地点"></select><button id="trackView">航迹总览</button><button id="returnDeck">实景</button></section>
+ <div id="sight"><span id="fixText"></span><small>船照常航行 · 拖动看图 · Esc 回实景</small></div>
+</div>
+<button id="yardBtn">试船</button>
+<dialog id="yard" aria-labelledby="yardName">
+ <div class="yrow"><h2 id="yardName">试船　<span>三地船式</span></h2><button id="yardCancel">取消</button></div>
+ <div id="sampleList"></div>
+ <p id="shipInfo"></p>
+ <div class="yrow"><div id="typeList"></div><label>显示大小　<select id="hullSize"><option value="0.8">精简 80%</option><option value="1">标准 100%</option><option value="1.2">放大 120%</option></select></label></div>
+ <div class="yrow ybottom"><span>船型改变视距与航速（占位值，待数值书定）；船式只试外观。样式在本机保留。</span><button id="yardApply">使用这艘船</button></div>
+</dialog>
+<dialog id="watch" aria-labelledby="watchTitle">
+ <div class="row"><h2 id="watchTitle">等候时机</h2><button id="dismissWait">取消</button></div>
+ <p id="nowText"></p>
+ <div class="plan"><label>试算航向<select id="wantWay"></select></label><label>等候条件<select id="wantTime"></select></label></div>
+ <div id="forecast" aria-live="polite"></div>
+ <button id="waitGo"></button>
+ <small>按试航风况估算。等候期间船位不变，试算航向不会改变船头。</small>
+</dialog>
+<dialog id="ashore"><div class="row"><h2 id="placeTitle"></h2><button id="aboard">返回船上</button></div>
+<div id="stageFloor"><canvas id="quayCanvas" width="1440" height="645" aria-label="点击地面走动，点击建筑或人物查看"></canvas><div class="lantern"><button id="nightView">预览夜景</button><button id="signs">隐藏地名</button></div></div>
+<p id="bankMsg" aria-live="polite"></p>
+<div id="bankOps"></div>
+</dialog>
+<dialog id="book"><div class="row"><h2>海图图册</h2><button id="closeBook" class="act">关闭 ×</button></div><p id="report"></p>
+<div id="filters"><input id="q" type="search" placeholder="编号或名称，如 013、晒场"><select id="category"><option value="">全部分类</option></select><select id="inuse"><option value="">全部状态</option><option value="1">本局已配置</option><option value="0">本局备用</option></select></div>
+<div id="grid"></div><div class="row" id="pg"><button id="prev">‹ 上一页</button><span id="number"></span><button id="nxt">下一页 ›</button></div></dialog>
+</main>
+<footer><div class="row" id="jump"><button id="all">全图</button><button id="bay">两港</button><button id="near">岛礁</button><button id="edge">跨界岛</button><button id="trial">素材层</button><button id="catalog" class="gold">图册</button></div>
+<div class="row" id="sailButtons"><button id="viewA" title="A 原航行视角（scale 上限 5.65）">A 原视角</button><button id="viewB" class="on" title="B 舒适近景：按屏幕自适应，晴天小船四角无雾">B 舒适近景</button><button id="scout">地图</button></div>
+<span id="tips">单击放大居中 · 拖动平移 · 点港查看</span>
+<div class="row" id="storage"><button id="soundBtn" title="航行环境音：停泊/正常/快速三档随船速交叉淡化，首次点击或按键后启动">声音开</button><input id="soundVol" type="range" min="0" max="100" value="80" aria-label="环境音音量" title="环境音音量"><button id="save" title="覆盖此浏览器的地图试验存档">存档</button><button id="load">读档</button><button id="export">导出</button><button id="import">导入</button><input id="importFile" hidden type="file" accept="application/json,.json"></div></footer>
+<script src="game.js"></script><script src="quest.js"></script></body></html>
